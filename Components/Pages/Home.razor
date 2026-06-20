@@ -1,0 +1,123 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@using ecommerceAuth.Models
+@using ecommerceAuth.services
+
+@inject ProductService ProductService
+
+<PageTitle>Home</PageTitle>
+<AuthorizeView>
+    <Authorized>
+<a href="/products/create" class="btn btn-success mb-3">Add Product</a>
+</Authorized>
+</AuthorizeView>
+<h1>Products</h1>
+
+<div class="mb-3">
+        <InputText class="form-control"
+                   placeholder="search products..."
+                   @bind-value="searchText" />
+</div>
+<div class="mb-3">
+
+    <InputSelect class="form-select"
+                 @bind-Value="selectedCategory">
+
+        <option>All</option>
+
+        @foreach (var category in products
+            .Select(p => p.Category)
+            .Distinct()
+            .OrderBy(c => c))
+        {
+            <option value="@category">
+                @category
+            </option>
+        }
+
+    </InputSelect>
+
+</div>
+
+<div class="mb-4">
+
+    <InputSelect class="form-select"
+                 @bind-Value="sortOption">
+
+        <option value="None">Default</option>
+        <option value="PriceLow">Price: Low → High</option>
+        <option value="PriceHigh">Price: High → Low</option>
+        <option value="Name">Name (A-Z)</option>
+
+    </InputSelect>
+
+</div>
+<div class="row">
+
+    @foreach (var product in FilteredProducts)
+    {
+        <div class="col-md-4 mb-4">
+
+            <ProductCard Product="product" />
+
+        </div>
+    }
+
+</div>
+
+<p>
+
+    Showing
+
+    <strong>@FilteredProducts.Count()</strong>
+
+    products
+
+</p>
+@code {
+        private List<Product> products = new();
+
+        private string searchText = "";
+        private string selectedCategory = "All";
+        private string sortOption = "None";
+
+
+         protected override async Task OnInitializedAsync()
+         {
+                products = await ProductService.GetAll();
+         }
+
+
+private IEnumerable<Product> FilteredProducts
+{
+    get
+    {
+        var query = products.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(searchText))
+        {
+            query = query.Where(p =>
+                p.Name.Contains(searchText,
+                StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (selectedCategory != "All")
+        {
+            query = query.Where(p =>
+                p.Category == selectedCategory);
+        }
+
+        query = sortOption switch
+        {
+            "PriceLow" => query.OrderBy(p => p.Price),
+            "PriceHigh" => query.OrderByDescending(p => p.Price),
+            "Name" => query.OrderBy(p => p.Name),
+            _ => query
+        };
+
+        return query;
+    }
+}
+
+}

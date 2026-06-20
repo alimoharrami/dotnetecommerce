@@ -1,0 +1,67 @@
+@page "/checkout"
+@rendermode InteractiveServer
+
+@using ecommerceAuth.Services
+@using ecommerceAuth.Models
+
+@inject CartService CartService
+@inject OrderService OrderService
+@inject NavigationManager Navigation
+
+<EditForm Model="order" FormName="OrderForm" OnValidSubmit="PlaceOrder">
+
+    <DataAnnotationsValidator />
+
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Name</label>
+        <InputText class="form-control"
+                   @bind-Value="order.CustomerName" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <InputText class="form-control"
+                   @bind-Value="order.Email" />
+    </div>
+
+    <div class="mb-3">
+        <label>Shipping Address</label>
+        <InputText class="form-control"
+                   @bind-Value="order.ShippingAddress" />
+    </div>
+
+    <button class="btn btn-success">
+        Place Order
+    </button>
+
+</EditForm>
+
+@code{
+
+    private Order order = new();
+
+    private async Task PlaceOrder()
+    {
+        order.OrderDate = DateTime.UtcNow;
+        order.Total = CartService.Total;
+
+        foreach (var item in CartService.Items)
+        {
+            order.Items.Add(new OrderItem
+            {
+                ProductId = item.Product.Id,
+                Quantity = item.Quantity,
+                Price = item.Product.Price
+            });
+        }
+
+        await OrderService.PlaceOrder(order);
+
+        CartService.Clear();
+
+        Navigation.NavigateTo("/thank-you");
+    }
+
+}

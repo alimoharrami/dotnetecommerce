@@ -1,0 +1,93 @@
+@page "/products/{id:int}"
+@rendermode InteractiveServer
+
+@using ecommerceAuth.Models
+@using ecommerceAuth.services
+
+@inject ProductService ProductService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Product Details</PageTitle>
+
+@if (isLoading)
+{
+    <p>Loading ...</p>
+}
+else if(product == null)  {
+    <div class="alert alert-warning">
+        Product not found.
+    </div>
+
+    <button class="btn btn-secondary"
+            @onclick="GoBack">
+        Back
+    </button>
+}
+else {
+    <NavLink class="btn btn-warning ms-2"
+         href="@($"/products/edit/{product.Id}")">
+    Edit
+</NavLink>
+<button class="btn btn-danger ms-2"
+        @onclick="DeleteProduct">
+    Delete
+</button>
+    <div class="card p-4">
+        <img src="@product.ImageUrl"    style="max-width:300px" />
+        
+        <h2>@product.Name</h2>
+
+        <h4>$@product.Price</h4>
+
+        <p>
+            <strong>Category:</strong>
+            @product.Category
+        </p>
+
+        <p>
+            @product.Description
+        </p>
+
+        <button class="btn btn-secondary" @onclick="GoBack">
+            Back
+        </button>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id {get; set;}
+
+    private Product? product;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await ProductService.GetById(Id);
+        isLoading = false;
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    private async Task DeleteProduct()
+    {
+        if(product is null)
+            return;
+
+        bool confirmed = await JS.InvokeAsync<bool>(
+        "confirm",
+        $"Delete'{product.Name}'?"    
+        );
+
+        if(!confirmed)
+            return;
+
+        await ProductService.Delete(product.Id);
+
+        Navigation.NavigateTo("/");
+    }
+}

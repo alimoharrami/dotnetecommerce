@@ -1,0 +1,46 @@
+@using ecommerceAuth.Models
+@using ecommerceAuth.Services
+@inject CartService CartService
+
+<NavLink  href="@($"/products/{Product.Id}")" style="text-decoration:none;color:inherit;">
+<div class="card h-100 shadow-sm">
+
+<img src="@Product.ImageUrl"
+     class="card-img-top"
+     style="height:220px; object-fit:cover;">
+
+    <h3>@Product.Name</h3>
+
+    <p>@Product.Description</p>
+
+    <p>
+        <strong>Category:</strong>
+ <span class="badge bg-primary">
+    @Product.Category
+</span>
+    </p>
+
+    <p>
+        <strong>Price:</strong>
+<h4 class="text-success">
+    @Product.Price.ToString("C")
+</h4>
+    </p>
+<button class="btn btn-success w-100"
+        @onclick="AddToCart">
+
+    Add To Cart
+
+</button>
+</div>
+</NavLink>
+
+@code {
+    [Parameter]
+    public Product Product {get; set;} = default!;
+
+    private void AddToCart()
+{
+    CartService.Add(Product);
+}
+}

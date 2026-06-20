@@ -1,0 +1,82 @@
+@page "/products/edit/{id:int}"
+@rendermode InteractiveServer
+
+@using ecommerceAuth.Models
+@using ecommerceAuth.services
+
+@inject ProductService ProductService
+@inject NavigationManager Navigation
+
+<PageTitle>Edit Product</PageTitle>
+
+@if (product == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="product" FormName="ProductForm" OnValidSubmit="Save">
+
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Name</label>
+            <InputText class="form-control"
+                       @bind-Value="product.Name" />
+        </div>
+
+        <div class="mb-3">
+            <label>Description</label>
+            <InputText class="form-control"
+                       @bind-Value="product.Description" />
+        </div>
+
+        <div class="mb-3">
+            <label>Price</label>
+            <InputNumber class="form-control"
+                         @bind-Value="product.Price" />
+        </div>
+
+        <div class="mb-3">
+            <label>Category</label>
+            <InputText class="form-control"
+                       @bind-Value="product.Category" />
+        </div>
+
+        <div class="mb-3">
+            <label>Image URL</label>
+            <InputText class="form-control"
+                       @bind-Value="product.ImageUrl" />
+        </div>
+
+        <button class="btn btn-primary">
+            Save Changes
+        </button>
+
+    </EditForm>
+}
+
+@code{
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private Product? product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await ProductService.GetById(Id);
+    }
+
+    private async Task Save()
+    {
+        if (product is null)
+            return;
+
+        await ProductService.Update(product);
+
+        Navigation.NavigateTo("/");
+    }
+
+}
